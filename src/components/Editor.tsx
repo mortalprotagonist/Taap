@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useState, type FormEvent, type ReactNode } from 'react'
 import { useData } from '../data/DataContext'
 import type { Priority, Project, Status, Task, TaskInput } from '../types'
-import { taskIcons } from './icons'
+import { iconLabels, taskIcons } from './icons'
 import Sheet from './Sheet'
 
 interface EditorValue {
@@ -112,11 +112,13 @@ function TaskForm({ task, defaults, onClose }: {
             </select>
           </label>
         </div>
-        <div className="icon-picker" role="radiogroup" aria-label="Icon">
+        <p className="field-label" id="icon-label">Icon</p>
+        <div className="icon-picker" role="radiogroup" aria-labelledby="icon-label">
           {Object.entries(taskIcons).map(([key, Icon]) => (
-            <button type="button" key={key} role="radio" aria-checked={form.icon === key} aria-label={key}
+            <button type="button" key={key} role="radio" aria-checked={form.icon === key}
               onClick={() => set('icon', key)}>
-              <Icon size={18} />
+              <i><Icon size={18} /></i>
+              {iconLabels[key]}
             </button>
           ))}
         </div>
