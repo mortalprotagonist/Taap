@@ -1,4 +1,3 @@
-import { Check } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../data/AuthContext'
 
@@ -43,7 +42,7 @@ export default function Login() {
 
   return (
     <div className="login">
-      <div className="logo"><Check size={34} strokeWidth={3} /></div>
+      <img className="logo" src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={68} height={68} />
       <h1>Taap</h1>
       <p className="muted">{signUp ? 'Create your account.' : 'Sign in to see your tasks.'}</p>
       <form onSubmit={submit}>

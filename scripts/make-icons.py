@@ -1,28 +1,34 @@
-"""Regenerates the app icons in public/. Needs Pillow: pip install pillow"""
+"""Regenerates the PNG icons in public/ from the Taap mark. Needs Pillow: pip install pillow
+The same shape is in public/logo.svg; change both together."""
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / "public"
-TOP, BOTTOM = (212, 73, 31), (180, 35, 95)
+START, END = (212, 73, 31), (180, 35, 95)
+# The mark, on a 512 x 512 canvas: a "T" whose stem turns into a tick.
+STROKES = [[(128, 150), (384, 150)], [(232, 150), (232, 316), (284, 368), (388, 258)]]
+WIDTH = 56
 
 def icon(size, rounded, scale):
     s = size * 4
-    grad = Image.new("RGB", (1, s))
-    for y in range(s):
-        t = y / (s - 1)
-        grad.putpixel((0, y), tuple(round(a + (b - a) * t) for a, b in zip(TOP, BOTTOM)))
-    img = grad.resize((s, s)).convert("RGBA")
+    # Diagonal gradient, built small and stretched.
+    grad = Image.new("RGB", (256, 256))
+    grad.putdata([
+        tuple(round(a + (b - a) * (x + y) / 510) for a, b in zip(START, END))
+        for y in range(256) for x in range(256)
+    ])
+    img = grad.resize((s, s), Image.BILINEAR).convert("RGBA")
     d = ImageDraw.Draw(img)
-    pts = [(0.5 + (x - 0.5) * scale) * s for x in (0.27, 0.43, 0.74)]
-    ys = [(0.5 + (y - 0.5) * scale) * s for y in (0.52, 0.68, 0.35)]
-    line = list(zip(pts, ys))
-    w = int(0.1 * scale * s)
-    d.line(line, fill="white", width=w, joint="curve")
-    for x, y in (line[0], line[-1]):
-        d.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill="white")
+    at = lambda v: (256 + (v - 256) * scale) * s / 512
+    r = WIDTH * scale * s / 512 / 2
+    for stroke in STROKES:
+        pts = [(at(x), at(y)) for x, y in stroke]
+        d.line(pts, fill="white", width=round(r * 2))
+        for x, y in pts:  # round ends and joints
+            d.ellipse((x - r, y - r, x + r, y + r), fill="white")
     if rounded:
         mask = Image.new("L", (s, s), 0)
-        ImageDraw.Draw(mask).rounded_rectangle((0, 0, s - 1, s - 1), radius=s * 0.22, fill=255)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, s - 1, s - 1), radius=s * 112 / 512, fill=255)
         img.putalpha(mask)
     return img.resize((size, size), Image.LANCZOS)
 
@@ -30,5 +36,5 @@ OUT.mkdir(exist_ok=True)
 icon(64, True, 1.0).save(OUT / "favicon.png")
 icon(192, True, 1.0).save(OUT / "icon-192.png")
 icon(512, True, 1.0).save(OUT / "icon-512.png")
-icon(512, False, 0.75).save(OUT / "icon-maskable-512.png")
-icon(180, False, 0.9).save(OUT / "apple-touch-icon.png")
+icon(512, False, 0.82).save(OUT / "icon-maskable-512.png")  # Android may crop to a circle
+icon(180, False, 0.95).save(OUT / "apple-touch-icon.png")  # iOS rounds the corners itself
