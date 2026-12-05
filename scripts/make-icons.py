@@ -3,7 +3,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / "public"
-TOP, BOTTOM = (59, 123, 255), (20, 80, 224)
+TOP, BOTTOM = (212, 73, 31), (180, 35, 95)
 
 def icon(size, rounded, scale):
     s = size * 4
