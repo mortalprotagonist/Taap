@@ -1,12 +1,19 @@
 import { Code, Menu, PenTool, Pencil, Plus, Search as SearchIcon, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import CategoryFilter, { activeCategory, inCategory } from '../components/CategoryFilter'
 import { useEditor } from '../components/Editor'
 import TaskList from '../components/TaskList'
 import { useAuth } from '../data/AuthContext'
 import { useData } from '../data/DataContext'
-import { formatLong } from '../lib/dates'
-import { sortTasks } from '../lib/tasks'
+import { formatLong, todayKey } from '../lib/dates'
+import { homeCompleted, homeGroups, type HomeTab } from '../lib/tasks'
+
+const tabs: { id: HomeTab; label: string; empty: string }[] = [
+  { id: 'today', label: 'Today', empty: 'Nothing for today. Check Upcoming or All.' },
+  { id: 'upcoming', label: 'Upcoming', empty: 'Nothing due in the next 7 days.' },
+  { id: 'all', label: 'All', empty: 'No open tasks. Add one to get started.' },
+]
 
 export default function Home() {
   const { user } = useAuth()
@@ -15,6 +22,8 @@ export default function Home() {
   const [selected, setSelected] = useState<string | null>(null)
   const [drawer, setDrawer] = useState(false)
   const [showDone, setShowDone] = useState(false)
+  const [tab, setTab] = useState<HomeTab>('today')
+  const [chosen, setChosen] = useState<string | null>(null)
   const cards = useRef<HTMLDivElement>(null)
 
   // A deleted project must not stay selected.
@@ -26,9 +35,14 @@ export default function Home() {
     if (row) row.scrollTo({ left: card ? card.offsetLeft - 24 : 0, behavior: 'smooth' })
   }, [current])
 
-  const visible = sortTasks(current ? tasks.filter((t) => t.projectId === current) : tasks)
-  const open = visible.filter((t) => t.status !== 'done')
-  const done = visible.filter((t) => t.status === 'done')
+  // Filters apply in order: project, then tab, then category.
+  const today = todayKey()
+  const visible = current ? tasks.filter((t) => t.projectId === current) : tasks
+  const inTab = homeGroups(visible, today, tab).flatMap((g) => g.tasks)
+  const finished = homeCompleted(visible, today, tab)
+  const category = activeCategory(inTab, chosen)
+  const groups = homeGroups(inCategory(visible, category), today, tab)
+  const done = inCategory(finished, category)
 
   return (
     <>
@@ -77,7 +91,22 @@ export default function Home() {
           <Plus size={16} />Add Task
         </button>
       </div>
-      <TaskList tasks={open} empty="No open tasks. Add one to get started." />
+      <div className="tabs" role="group" aria-label="Show tasks for" data-active={tab}>
+        {tabs.map((t) => (
+          <button key={t.id} aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>{t.label}</button>
+        ))}
+      </div>
+      <CategoryFilter tasks={inTab} value={category} onChange={setChosen} />
+
+      <div key={`${tab}-${category}-${current}`}>
+        {!groups.length && <p className="empty">{tabs.find((t) => t.id === tab)!.empty}</p>}
+        {groups.map((g) => (
+          <section key={g.key} className="group">
+            {g.title && <h3>{g.title} ({g.tasks.length})</h3>}
+            <TaskList tasks={g.tasks} />
+          </section>
+        ))}
+      </div>
 
       {done.length > 0 && (
         <>

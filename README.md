@@ -6,7 +6,8 @@ A task tracker PWA: React, TypeScript, Vite, Firebase (Auth + Firestore).
 
 ## Features
 - Projects with progress, tasks with due date, time, priority, status and icon
-- Home, calendar week view, reminders, search, profile
+- Home with Today, Upcoming (next 7 days) and All views
+- Category filters on Home and Calendar; calendar week view, reminders, search, profile
 - Email/password and Google sign-in; each user sees only their own data
 - Works offline and syncs later; installable on phones
 - Demo mode when no Firebase keys are set

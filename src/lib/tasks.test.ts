@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Task } from '../types'
 import { addDays, formatMonth, toKey, weekOf } from './dates'
-import { matches, reminders, sortTasks } from './tasks'
+import { homeCompleted, homeGroups, matches, reminders, sortTasks, type HomeTab } from './tasks'
 
 const task = (over: Partial<Task>): Task => ({
   id: 'x', title: 'T', notes: '', projectId: null, dueDate: null, dueTime: null,
@@ -52,5 +52,36 @@ describe('tasks', () => {
     expect(matches(task({ title: 'Sprint Design' }), '', 'sprint')).toBe(true)
     expect(matches(task({}), 'Medical App', 'medical')).toBe(true)
     expect(matches(task({}), '', 'zzz')).toBe(false)
+  })
+})
+
+describe('home tabs', () => {
+  const today = '2026-12-06'
+  const list = [
+    task({ id: 'late', dueDate: '2026-12-01', status: 'in_progress' }),
+    task({ id: 'active', status: 'in_progress' }),
+    task({ id: 'now', dueDate: today }),
+    task({ id: 'tomorrow', dueDate: '2026-12-07' }),
+    task({ id: 'day7', dueDate: '2026-12-13' }),
+    task({ id: 'day8', dueDate: '2026-12-14' }),
+    task({ id: 'undated' }),
+    task({ id: 'doneToday', dueDate: today, status: 'done' }),
+    task({ id: 'doneOld', dueDate: '2026-12-01', status: 'done' }),
+  ]
+  const ids = (tab: HomeTab) => homeGroups(list, today, tab).map((g) => g.tasks.map((t) => t.id))
+
+  it('Today: overdue, in progress, due today, each task once', () => {
+    expect(ids('today')).toEqual([['late'], ['active'], ['now']])
+  })
+  it('Upcoming: the next 7 days only, one group per day', () => {
+    expect(ids('upcoming')).toEqual([['tomorrow'], ['day7']])
+  })
+  it('All: every unfinished task', () => {
+    expect(ids('all').flat().sort()).toEqual(['active', 'day7', 'day8', 'late', 'now', 'tomorrow', 'undated'])
+  })
+  it('offers finished tasks per tab', () => {
+    expect(homeCompleted(list, today, 'today').map((t) => t.id)).toEqual(['doneToday'])
+    expect(homeCompleted(list, today, 'upcoming')).toEqual([])
+    expect(homeCompleted(list, today, 'all')).toHaveLength(2)
   })
 })

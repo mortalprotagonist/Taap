@@ -112,7 +112,7 @@ function TaskForm({ task, defaults, onClose }: {
             </select>
           </label>
         </div>
-        <p className="field-label" id="icon-label">Icon</p>
+        <p className="field-label" id="icon-label">Category</p>
         <div className="icon-picker" role="radiogroup" aria-labelledby="icon-label">
           {Object.entries(taskIcons).map(([key, Icon]) => (
             <button type="button" key={key} role="radio" aria-checked={form.icon === key}

@@ -15,6 +15,7 @@ function TaskRow({ task }: { task: Task }) {
   const { projects, run } = useData()
   const { editTask } = useEditor()
   const [menu, setMenu] = useState(false)
+  const [ticking, setTicking] = useState(false)
   const ref = useRef<HTMLLIElement>(null)
 
   useEffect(() => {
@@ -27,18 +28,27 @@ function TaskRow({ task }: { task: Task }) {
   const Icon = taskIcons[task.icon] ?? taskIcons.copy
   const project = projects.find((p) => p.id === task.projectId)
   const done = task.status === 'done'
+  const ticked = done || ticking
   const overdue = !done && task.dueDate !== null && task.dueDate < todayKey()
   const subtitle = task.notes || project?.name || 'No project'
   const setStatus = (status: Status) => {
     setMenu(false)
-    run((s) => s.updateTask(task.id, { status }))
+    if (ticking) return
+    const save = () => run((s) => s.updateTask(task.id, { status }))
+    if (status !== 'done') return save()
+    // Let the tick be seen before the row leaves the list.
+    setTicking(true)
+    setTimeout(() => {
+      save()
+      setTicking(false)
+    }, 350)
   }
 
   return (
-    <li ref={ref} className={`task${done ? ' done' : ''}`}>
+    <li ref={ref} className={`task${ticked ? ' done' : ''}${ticking ? ' ticking' : ''}`}>
       <button className="task-icon" aria-label={done ? 'Reopen task' : 'Mark as done'}
         onClick={() => setStatus(done ? 'todo' : 'done')}>
-        {done ? <Check size={20} /> : <Icon size={20} />}
+        {ticked ? <Check size={20} /> : <Icon size={20} />}
       </button>
       <button className="task-body" onClick={() => editTask(task)}>
         <strong>{task.title}</strong>

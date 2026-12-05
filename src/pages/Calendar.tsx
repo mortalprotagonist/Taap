@@ -1,6 +1,7 @@
 import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Search as SearchIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import CategoryFilter, { activeCategory, inCategory } from '../components/CategoryFilter'
 import { useEditor } from '../components/Editor'
 import TaskList from '../components/TaskList'
 import { useData } from '../data/DataContext'
@@ -11,8 +12,10 @@ export default function Calendar() {
   const { tasks } = useData()
   const { newTask } = useEditor()
   const [day, setDay] = useState(todayKey)
+  const [chosen, setChosen] = useState<string | null>(null)
   const today = todayKey()
   const dayTasks = sortTasks(tasks.filter((t) => t.dueDate === day))
+  const category = activeCategory(dayTasks, chosen)
 
   return (
     <>
@@ -48,7 +51,8 @@ export default function Calendar() {
       </div>
 
       <h2>Tasks</h2>
-      <TaskList tasks={dayTasks} empty={`Nothing due on ${formatShort(day)}.`} />
+      <CategoryFilter tasks={dayTasks} value={category} onChange={setChosen} />
+      <TaskList tasks={inCategory(dayTasks, category)} empty={`Nothing due on ${formatShort(day)}.`} />
     </>
   )
 }

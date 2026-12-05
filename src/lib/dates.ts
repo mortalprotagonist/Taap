@@ -40,5 +40,9 @@ export function formatMonth(key: string): string {
   return `${d.toLocaleDateString('en-US', { month: 'short' })}, ${d.getFullYear()}`
 }
 
+export function formatDay(key: string): string {
+  return fromKey(key).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+}
+
 export const weekdayShort = (key: string) =>
   fromKey(key).toLocaleDateString('en-US', { weekday: 'short' })

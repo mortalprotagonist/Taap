@@ -77,6 +77,15 @@ h2 { font-size: 1.1rem; margin: 22px 0 12px; color: var(--navy); }
 }
 .chips button[aria-pressed='true'] { background: var(--white); box-shadow: var(--shadow); font-weight: 700; }
 
+.chips.categories { gap: 8px; padding: 10px 24px 12px; }
+.chips.categories button { display: flex; align-items: center; gap: 6px; padding: 8px 13px; font-size: 0.76rem; }
+.chips.categories button[aria-pressed='true'] { background: var(--primary); color: #fff; }
+
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; padding: 4px; background: var(--soft); border-radius: 14px; }
+.tabs button { padding: 9px 0; border-radius: 11px; font-size: 0.85rem; font-weight: 500; }
+.tabs button[aria-pressed='true'] { background: var(--white); box-shadow: var(--shadow); color: var(--primary); font-weight: 700; }
+.group h3 { margin: 14px 0 8px; font-size: 0.8rem; color: var(--muted); }
+
 .cards { position: relative; gap: 14px; padding: 12px 24px 18px; scroll-snap-type: x mandatory; scroll-padding: 0 24px; }
 .card {
   position: relative; flex: 0 0 170px; min-height: 172px; border-radius: 20px;
@@ -191,3 +200,52 @@ textarea { resize: vertical; }
 .spinner { width: 34px; height: 34px; margin: 40vh auto 0; border: 3px solid var(--soft); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } * { scroll-behavior: auto !important; } }
+
+/* Motion: short, and only transform/opacity so it stays smooth on phones.
+   "backwards" fill leaves no transform behind, so menus and overlays stack correctly. */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes drawer-in { from { transform: translateX(-100%); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.9); } }
+@keyframes tick { 0% { transform: scale(0.6); } 60% { transform: scale(1.18); } }
+
+.page, .empty { animation: fade 0.22s ease-out backwards; }
+.task { animation: rise 0.28s ease-out backwards; transition: opacity 0.2s; }
+.task:nth-child(2) { animation-delay: 40ms; }
+.task:nth-child(3) { animation-delay: 80ms; }
+.task:nth-child(4) { animation-delay: 120ms; }
+.task:nth-child(n + 5) { animation-delay: 160ms; }
+.task.ticking .task-icon { animation: tick 0.35s ease-out; }
+.cards .card { animation: rise 0.35s ease-out backwards; transition: background-color 0.25s, box-shadow 0.25s; }
+
+.overlay { animation: fade 0.2s ease-out backwards; }
+.sheet { animation: sheet-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.drawer { animation: drawer-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.menu { transform-origin: top right; animation: pop 0.14s ease-out backwards; }
+.bar span { transition: width 0.5s ease-out; }
+
+.btn, .task-icon, .chips button, .week button, .icon-btn, .icon-picker button, .bottom-nav a {
+  transition: transform 0.12s ease-out, background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.btn:active:not(:disabled), .task-icon:active, .chips button:active, .week button:active,
+.icon-btn:active, .icon-picker button:active, .bottom-nav a:active { transform: scale(0.94); }
+.bottom-nav a.active svg { animation: tick 0.3s ease-out; }
+
+/* Highlight that slides between Today / Upcoming / All */
+.tabs { position: relative; }
+.tabs::before {
+  content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 16px) / 3);
+  background: var(--white); border-radius: 11px; box-shadow: var(--shadow);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tabs[data-active='upcoming']::before { transform: translateX(calc(100% + 4px)); }
+.tabs[data-active='all']::before { transform: translateX(calc(200% + 8px)); }
+.tabs button { position: relative; transition: color 0.2s; }
+.tabs button[aria-pressed='true'] { background: none; box-shadow: none; }
+
+/* People who turn motion off in their system settings get none. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+  .spinner { animation-duration: 3s !important; }
+}

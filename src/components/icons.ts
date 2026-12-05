@@ -1,6 +1,6 @@
 import { BookOpen, Briefcase, Code, Coffee, Copy, Phone, ShoppingCart, Star, type LucideIcon } from 'lucide-react'
 
-/** Names shown under each icon. The keys above them are what gets saved with a task. */
+/** Category names. A task saves the key (in its `icon` field), not the name. */
 export const iconLabels: Record<string, string> = {
   coffee: 'Break',
   copy: 'General',
@@ -22,3 +22,6 @@ export const taskIcons: Record<string, LucideIcon> = {
   shop: ShoppingCart,
   star: Star,
 }
+
+/** The category of a task; unknown or missing values count as General. */
+export const categoryOf = (icon: string) => (icon in iconLabels ? icon : 'copy')

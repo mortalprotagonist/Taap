@@ -53,6 +53,7 @@ function Shell() {
         )}
         <main>
           {ready ? (
+            <div key={pathname} className="page">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/calendar" element={<Calendar />} />
@@ -61,6 +62,7 @@ function Shell() {
               <Route path="/search" element={<Search />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </div>
           ) : (
             !error && <div className="spinner" aria-label="Loading" />
           )}
