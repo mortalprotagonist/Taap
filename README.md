@@ -13,7 +13,10 @@ A task tracker PWA: React, TypeScript, Vite, Firebase (Auth + Firestore).
 - Works offline and syncs later; installable on phones and computers
 - Demo mode when no Firebase keys are set
 
-Reminders are shown inside the app. There are no push notifications.
+Reminders are listed in the app. Optional device notifications work only while Taap is running;
+there is no push server.
+
+In-app instructions: Profile > How to use Taap.
 
 ## Commands
 | Command           | Does                              |

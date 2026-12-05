@@ -25,6 +25,7 @@ function explain(e: unknown): string {
   if (code === 'permission-denied') {
     return 'Firebase refused the request. Check that firestore.rules is published.'
   }
+  if (code === 'not-found') return 'That item was deleted on another device.'
   return e instanceof Error ? e.message : 'Something went wrong.'
 }
 

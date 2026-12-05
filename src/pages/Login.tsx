@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { CalendarDays, CheckCircle2, RefreshCw } from 'lucide-react'
 import { useAuth } from '../data/AuthContext'
 
 const messages: Record<string, string> = {
@@ -42,35 +43,46 @@ export default function Login() {
 
   return (
     <div className="login">
-      <img className="logo" src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={68} height={68} />
-      <h1>Taap</h1>
-      <p className="muted">{signUp ? 'Create your account.' : 'Sign in to see your tasks.'}</p>
-      <form onSubmit={submit}>
-        {signUp && (
-          <label>Name<input required maxLength={60} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <aside className="auth-brand">
+        <p className="auth-name">Taap</p>
+        <p className="auth-tagline">Know what to do today, and what is coming next.</p>
+        <ul>
+          <li><CheckCircle2 size={20} aria-hidden="true" />Today, Upcoming and All views</li>
+          <li><CalendarDays size={20} aria-hidden="true" />Your tasks on a calendar</li>
+          <li><RefreshCw size={20} aria-hidden="true" />The same tasks on your phone and computer</li>
+        </ul>
+      </aside>
+      <div className="auth-card">
+        <img className="logo" src={`${import.meta.env.BASE_URL}logo.svg`} alt="" width={68} height={68} />
+        <h1>Taap</h1>
+        <p className="muted">{signUp ? 'Create your account.' : 'Sign in to see your tasks.'}</p>
+        <form onSubmit={submit}>
+          {signUp && (
+            <label>Name<input required maxLength={60} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} /></label>
+          )}
+          <label>Email<input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+          <label>
+            Password
+            <input required type="password" minLength={6} autoComplete={signUp ? 'new-password' : 'current-password'}
+              value={password} onChange={(e) => setPassword(e.target.value)} />
+          </label>
+          {note && <p className="note" role="alert">{note}</p>}
+          <button className="btn primary block" disabled={busy}>{signUp ? 'Create account' : 'Sign in'}</button>
+        </form>
+        <button className="btn block" disabled={busy} onClick={() => void attempt(signInGoogle)}>Continue with Google</button>
+        <button className="link" onClick={() => { setSignUp(!signUp); setNote('') }}>
+          {signUp ? 'I already have an account' : 'Create an account'}
+        </button>
+        {!signUp && (
+          <button className="link" onClick={() => {
+            if (!email) return setNote('Type your email first.')
+            void attempt(async () => {
+              await resetPassword(email)
+              setNote('If that account exists, a reset email is on its way.')
+            })
+          }}>Forgot password?</button>
         )}
-        <label>Email<input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        <label>
-          Password
-          <input required type="password" minLength={6} autoComplete={signUp ? 'new-password' : 'current-password'}
-            value={password} onChange={(e) => setPassword(e.target.value)} />
-        </label>
-        {note && <p className="note" role="alert">{note}</p>}
-        <button className="btn primary block" disabled={busy}>{signUp ? 'Create account' : 'Sign in'}</button>
-      </form>
-      <button className="btn block" disabled={busy} onClick={() => void attempt(signInGoogle)}>Continue with Google</button>
-      <button className="link" onClick={() => { setSignUp(!signUp); setNote('') }}>
-        {signUp ? 'I already have an account' : 'Create an account'}
-      </button>
-      {!signUp && (
-        <button className="link" onClick={() => {
-          if (!email) return setNote('Type your email first.')
-          void attempt(async () => {
-            await resetPassword(email)
-            setNote('If that account exists, a reset email is on its way.')
-          })
-        }}>Forgot password?</button>
-      )}
+      </div>
     </div>
   )
 }

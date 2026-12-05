@@ -29,7 +29,10 @@ export default defineConfig(({ mode }) => {
             { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
         },
-        workbox: { globPatterns: ['**/*.{js,css,html,png,svg,woff2}'] },
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+          importScripts: ['notification-click.js'],
+        },
       }),
     ],
     build: { chunkSizeWarningLimit: 1100 },

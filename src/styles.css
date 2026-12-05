@@ -194,7 +194,9 @@ textarea { resize: vertical; }
 .stats b { font-size: 1.5rem; color: var(--primary); }
 .stats span { font-size: 0.75rem; color: var(--muted); }
 
-.login { display: flex; flex-direction: column; align-items: center; padding-top: 8vh; text-align: center; }
+.login { padding-top: 8vh; text-align: center; }
+.auth-card { display: flex; flex-direction: column; align-items: center; }
+.auth-brand { display: none; }
 .logo { width: 68px; height: 68px; margin-bottom: 14px; border-radius: 15px; box-shadow: 0 12px 24px rgba(196, 45, 82, 0.35); }
 .login form { width: 100%; margin-top: 12px; text-align: left; }
 .note { margin-top: 10px; font-size: 0.85rem; color: var(--danger); }
@@ -323,4 +325,38 @@ textarea { resize: vertical; }
 @media (min-width: 900px) and (max-width: 1099px) {
   .task-list { grid-template-columns: minmax(0, 1fr); }
   .calendar-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.hint { margin-top: 6px; font-size: 0.76rem; color: var(--muted); }
+label input:disabled { opacity: 0.5; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20;
+  width: max-content; max-width: min(440px, calc(100% - 32px)); padding: 11px 16px; border-radius: 12px;
+  background: var(--navy); color: #fff; font-size: 0.85rem; box-shadow: 0 12px 28px rgba(70, 25, 45, 0.3); animation: fade 0.2s;
+}
+.help-link { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 600; }
+.help-link span { flex: 1; }
+.help summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+.help ul { margin: 10px 0 0 18px; font-size: 0.9rem; line-height: 1.5; }
+.help li { margin-bottom: 4px; }
+@media (min-width: 900px) {
+  .toast { bottom: 28px; }
+  .help { max-width: 720px; }
+  .help .topbar { justify-content: flex-start; }
+  .help .topbar > :first-child { display: inline-grid; }
+}
+
+/* Sign-in on desktop: brand panel beside a fixed-width card, no sidebar offset */
+@media (min-width: 900px) {
+  .app.auth { display: grid; place-items: center; padding: 32px; }
+  .login { display: grid; grid-template-columns: 1fr 1fr; width: 100%; max-width: 960px; padding: 0; overflow: hidden; background: var(--surface); border-radius: 28px; box-shadow: 0 24px 60px rgba(100, 40, 55, 0.16); }
+  .auth-brand { display: flex; flex-direction: column; justify-content: center; padding: 48px; text-align: left; color: #fff; background: var(--grad); }
+  .auth-name { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.02em; }
+  .auth-tagline { margin-top: 10px; font-size: 1.15rem; line-height: 1.45; }
+  .auth-brand ul { list-style: none; margin-top: 32px; }
+  .auth-brand li { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .auth-brand svg { flex: none; }
+  .auth-card { justify-content: center; min-height: 580px; padding: 40px 56px; }
+  .auth-card h1 { display: none; } /* the brand panel already says Taap */
+  .auth-card h1 + p { margin-bottom: 8px; font-size: 1.05rem; }
 }

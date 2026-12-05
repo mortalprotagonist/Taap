@@ -1,13 +1,16 @@
-import { Download, LogOut, Pencil } from 'lucide-react'
+import { ChevronRight, CircleHelp, Download, LogOut, Pencil } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../data/AuthContext'
 import { useData } from '../data/DataContext'
 import { isFirebaseConfigured } from '../lib/firebase'
+import { alertsSupported, useAlertSetting } from '../lib/notify'
 import { useInstall } from '../lib/pwa'
 
 export default function Profile() {
   const { user, rename, logOut } = useAuth()
   const { tasks, projects } = useData()
   const { installed, isIos, install } = useInstall()
+  const alerts = useAlertSetting()
   const done = tasks.filter((t) => t.status === 'done').length
 
   function editName() {
@@ -31,6 +34,26 @@ export default function Profile() {
         <div className="panel"><b>{tasks.length - done}</b><span>Open</span></div>
         <div className="panel"><b>{done}</b><span>Done</span></div>
         <div className="panel"><b>{projects.length}</b><span>Projects</span></div>
+      </div>
+
+      <Link className="panel help-link" to="/help">
+        <CircleHelp size={20} /><span>How to use Taap</span><ChevronRight size={18} />
+      </Link>
+
+      <div className="panel">
+        <h2>Notifications</h2>
+        {!alertsSupported() ? (
+          <p className="muted">Not available in this browser. On iPhone, install Taap to the Home Screen first.</p>
+        ) : alerts.blocked ? (
+          <p className="muted">Blocked. Allow notifications for this site in your browser settings.</p>
+        ) : (
+          <>
+            <p className="muted">A daily summary, and a reminder 15 minutes before timed tasks. Works only while Taap is running.</p>
+            <button className={`btn block${alerts.on ? '' : ' primary'}`} onClick={() => void alerts.toggle()}>
+              {alerts.on ? 'Turn off' : 'Turn on'}
+            </button>
+          </>
+        )}
       </div>
 
       <div className="panel">

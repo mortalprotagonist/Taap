@@ -5,8 +5,10 @@ import { EditorProvider } from './components/Editor'
 import { useAuth } from './data/AuthContext'
 import { DataProvider, useData } from './data/DataContext'
 import { isFirebaseConfigured } from './lib/firebase'
+import { useClock, useReminderAlerts } from './lib/notify'
 import { useOnline } from './lib/pwa'
 import Calendar from './pages/Calendar'
+import Help from './pages/Help'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Notifications from './pages/Notifications'
@@ -16,8 +18,8 @@ import Search from './pages/Search'
 export default function App() {
   const { user, loading } = useAuth()
 
-  if (loading) return <div className="app"><div className="spinner" aria-label="Loading" /></div>
-  if (!user) return <div className="app"><Login /></div>
+  if (loading) return <div className="app auth"><div className="spinner" aria-label="Loading" /></div>
+  if (!user) return <div className="app auth"><Login /></div>
 
   // key: switching accounts must not show the previous user's tasks.
   return (
@@ -28,7 +30,9 @@ export default function App() {
 }
 
 function Shell() {
-  const { ready, error, clearError } = useData()
+  const { tasks, ready, error, clearError } = useData()
+  useReminderAlerts(tasks, ready)
+  useClock()
   const online = useOnline()
   const { pathname } = useLocation()
   const [demoNote, setDemoNote] = useState(!isFirebaseConfigured)
@@ -60,6 +64,7 @@ function Shell() {
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/search" element={<Search />} />
+              <Route path="/help" element={<Help />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             </div>
