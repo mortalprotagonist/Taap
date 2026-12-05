@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import CategoryFilter, { activeCategory, inCategory } from '../components/CategoryFilter'
 import { useEditor } from '../components/Editor'
 import TaskList from '../components/TaskList'
+import MonthGrid from '../components/MonthGrid'
 import { useData } from '../data/DataContext'
 import { addDays, formatMonth, formatShort, fromKey, todayKey, weekdayShort, weekOf } from '../lib/dates'
 import { sortTasks } from '../lib/tasks'
@@ -34,6 +35,8 @@ export default function Calendar() {
         <button className="btn primary" onClick={() => newTask({ dueDate: day })}><Plus size={16} />Add Task</button>
       </div>
 
+      <div className="calendar-layout">
+      <MonthGrid tasks={tasks} day={day} onSelect={setDay} />
       <div className="week-nav">
         <button className="link" onClick={() => setDay(addDays(day, -7))}><ChevronLeft size={16} />Prev week</button>
         {day !== today && <button className="link" onClick={() => setDay(today)}>Today</button>}
@@ -50,9 +53,12 @@ export default function Calendar() {
         ))}
       </div>
 
-      <h2>Tasks</h2>
+      <div className="day-panel">
+      <h2>Tasks <span className="wide-only">· {formatShort(day)}</span></h2>
       <CategoryFilter tasks={dayTasks} value={category} onChange={setChosen} />
       <TaskList tasks={inCategory(dayTasks, category)} empty={`Nothing due on ${formatShort(day)}.`} />
+      </div>
+      </div>
     </>
   )
 }

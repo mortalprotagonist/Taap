@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Task } from '../types'
-import { addDays, formatMonth, toKey, weekOf } from './dates'
+import { addDays, addMonths, formatMonth, monthGrid, toKey, weekOf } from './dates'
 import { homeCompleted, homeGroups, matches, reminders, sortTasks, type HomeTab } from './tasks'
 
 const task = (over: Partial<Task>): Task => ({
@@ -83,5 +83,18 @@ describe('home tabs', () => {
     expect(homeCompleted(list, today, 'today').map((t) => t.id)).toEqual(['doneToday'])
     expect(homeCompleted(list, today, 'upcoming')).toEqual([])
     expect(homeCompleted(list, today, 'all')).toHaveLength(2)
+  })
+})
+
+describe('month calendar', () => {
+  it('clamps when the next month is shorter', () => {
+    expect(addMonths('2027-01-31', 1)).toBe('2027-02-28')
+    expect(addMonths('2027-01-15', -1)).toBe('2026-12-15')
+  })
+  it('covers the month with whole Monday-first weeks', () => {
+    const grid = monthGrid('2026-12-06')
+    expect(grid[0]).toBe('2026-11-30')
+    expect(grid[grid.length - 1]).toBe('2027-01-03')
+    expect(grid).toHaveLength(35)
   })
 })

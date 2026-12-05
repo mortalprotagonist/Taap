@@ -1,6 +1,6 @@
 import { Code, Menu, PenTool, Pencil, Plus, Search as SearchIcon, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import CategoryFilter, { activeCategory, inCategory } from '../components/CategoryFilter'
 import { useEditor } from '../components/Editor'
 import TaskList from '../components/TaskList'
@@ -19,7 +19,9 @@ export default function Home() {
   const { user } = useAuth()
   const { tasks, projects } = useData()
   const { newTask, newProject, editProject } = useEditor()
-  const [selected, setSelected] = useState<string | null>(null)
+  const [params, setParams] = useSearchParams()
+  const selected = params.get('project')
+  const setSelected = (id: string | null) => setParams(id ? { project: id } : {}, { replace: true })
   const [drawer, setDrawer] = useState(false)
   const [showDone, setShowDone] = useState(false)
   const [tab, setTab] = useState<HomeTab>('today')
@@ -98,7 +100,7 @@ export default function Home() {
       </div>
       <CategoryFilter tasks={inTab} value={category} onChange={setChosen} />
 
-      <div key={`${tab}-${category}-${current}`}>
+      <div className="board" key={`${tab}-${category}-${current}`}>
         {!groups.length && <p className="empty">{tabs.find((t) => t.id === tab)!.empty}</p>}
         {groups.map((g) => (
           <section key={g.key} className="group">

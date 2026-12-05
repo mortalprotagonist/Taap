@@ -46,3 +46,19 @@ export function formatDay(key: string): string {
 
 export const weekdayShort = (key: string) =>
   fromKey(key).toLocaleDateString('en-US', { weekday: 'short' })
+
+/** Same day of another month, clamped to that month's length (31 Jan + 1 = 28 Feb). */
+export function addMonths(key: string, n: number): string {
+  const d = fromKey(key)
+  const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate()
+  return toKey(new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last)))
+}
+
+/** Every day shown on a month page: whole Monday-first weeks covering the month of `key`. */
+export function monthGrid(key: string): string[] {
+  const d = fromKey(key)
+  const end = weekOf(toKey(new Date(d.getFullYear(), d.getMonth() + 1, 0)))[6]
+  const days = [weekOf(toKey(new Date(d.getFullYear(), d.getMonth(), 1)))[0]]
+  while (days[days.length - 1] < end) days.push(addDays(days[days.length - 1], 1))
+  return days
+}
